@@ -38,6 +38,8 @@ struct Update: ParsableCommand {
             Installation.updateSteps(latest: latest).forEach { print($0) }
         case .upToDate:
             print("lunoamp \(LunoampVersion.current) is up to date.")
+        case .notPublished:
+            print("lunoamp \(LunoampVersion.current): no version is published on GitHub's main branch yet.")
         case .disabled:
             print("Update checks are off (LUNOAMP_NO_UPDATE_CHECK=1). You have \(LunoampVersion.current).")
         case .checking, .failed:

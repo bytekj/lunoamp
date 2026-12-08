@@ -30,6 +30,9 @@ final class UpdateChecker {
         case checking
         case upToDate
         case available(String)
+        /// GitHub answered, but main has no VERSION file yet.
+        case notPublished
+        /// No answer: offline, or GitHub unreachable.
         case failed
     }
 
@@ -56,6 +59,10 @@ final class UpdateChecker {
         request.setValue("lunoamp/\(LunoampVersion.current)", forHTTPHeaderField: "User-Agent")
         URLSession.shared.dataTask(with: request) { [weak self] data, response, _ in
             guard let self else { return }
+            if let http = response as? HTTPURLResponse, http.statusCode == 404 {
+                self.setStatus(.notPublished)
+                return
+            }
             guard let http = response as? HTTPURLResponse, http.statusCode == 200,
                   let data, let text = String(data: data, encoding: .utf8) else {
                 self.setStatus(.failed)

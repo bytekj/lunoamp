@@ -537,8 +537,10 @@ final class PlayerApp {
             return Style.dim + Text.fit(" lunoamp \(LunoampVersion.current) · up to date", width)
         case .checking:
             return Style.dim + Text.fit(" lunoamp \(LunoampVersion.current) · checking for updates…", width)
+        case .notPublished:
+            return Style.dim + Text.fit(" lunoamp \(LunoampVersion.current) · no version published on GitHub's main branch yet", width)
         case .failed:
-            return Style.dim + Text.fit(" lunoamp \(LunoampVersion.current) · couldn't check for updates", width)
+            return Style.dim + Text.fit(" lunoamp \(LunoampVersion.current) · couldn't reach GitHub to check for updates (offline?)", width)
         case .disabled:
             return Style.dim + Text.fit(" lunoamp \(LunoampVersion.current)", width)
         }
