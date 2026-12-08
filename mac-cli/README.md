@@ -80,12 +80,49 @@ Space plays or pauses, Enter plays a song or opens a playlist, and q quits.
 Tabs switch with Cmd/Option + ← →, or Tab. Option + R starts a radio. See the key table below
 and the note on Cmd + arrow keys, which most terminals keep for themselves.
 
+### 7. Updating
+
+The player checks GitHub for a newer version when it starts (and every few
+hours while it runs). The line between the player bar and the shortcuts shows
+the result:
+
+- `lunoamp 0.3.0 · up to date`, or
+- `⬆ Update available: lunoamp 0.4.0 (you have 0.3.0). Press u for how to update.`
+
+Press **u** to see the steps for your copy, or run `lunoamp update` in
+Terminal. They are:
+
+- **If you cloned with git:**
+
+  ```sh
+  cd lunoamp/mac-cli
+  git pull
+  swift build -c release
+  ```
+
+- **If you downloaded the ZIP:** download the new ZIP
+  (<https://github.com/bytekj/lunoamp/archive/refs/heads/main.zip>), unzip it,
+  then `cd ~/Downloads/lunoamp-main/mac-cli && swift build -c release`.
+
+- **If you copied lunoamp to `/usr/local/bin`**, copy the new build there
+  again: `sudo cp .build/release/lunoamp /usr/local/bin/`.
+
+Then quit the player (q) and start it again.
+
+The check only downloads the small `mac-cli/VERSION` file from GitHub and
+sends nothing about you. Turn it off with `export LUNOAMP_NO_UPDATE_CHECK=1`.
+
+For maintainers: when you change the player, bump the version in both
+`mac-cli/VERSION` and `LunoampVersion.current` in
+`Sources/LunoampCLI/UpdateChecker.swift`. Players compare their built-in
+version with `VERSION` on the main branch.
+
 ### If something goes wrong
 
 - `swift: command not found`: run `xcode-select --install`.
 - `error: unable to fetch swift-argument-parser`: check your internet
   connection and build again.
-- "Make the window bigger": the player needs at least 41 × 10 characters.
+- "Make the window bigger": the player needs at least 41 × 11 characters.
 - The screen looks garbled after a crash: type `reset` and press Return.
 
 ## Full screen player
@@ -142,6 +179,7 @@ red ■ STOPPED, grey when Music isn't open.
 | Space | Play / pause |
 | n / p | Next / previous song in the playlist or radio |
 | Option + R | Start a radio from the current song |
+| u | Show how to update (when an update is available) |
 | q | Quit |
 
 ### About Cmd + arrow keys

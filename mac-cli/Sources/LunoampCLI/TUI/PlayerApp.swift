@@ -51,6 +51,9 @@ final class PlayerApp {
     private var expectUntil = Date.distantPast
     /// A short message shown in the shortcuts bar, and when it disappears.
     private var flash: (text: String, until: Date)?
+    private let updates = UpdateChecker()
+    /// Showing the update steps in place of the list.
+    private var showingUpdateSteps = false
 
     init(store: LibraryStore, music: MusicController) {
         self.store = store
@@ -62,6 +65,7 @@ final class PlayerApp {
         defer { terminal.stop() }
         while running {
             if Date().timeIntervalSince(lastPoll) >= pollInterval { refresh() }
+            updates.checkIfDue()
             meter.update(playing: state.status == .playing, position: state.currentPosition(), trackID: state.trackID)
             render()
             // About 20 frames a second while the meters move, 5 when idle.
@@ -313,6 +317,12 @@ final class PlayerApp {
         case .alt("r"):
             startRadio()
             return
+        case .char("u"):
+            showingUpdateSteps.toggle()
+            return
+        case .escape where showingUpdateSteps:
+            showingUpdateSteps = false
+            return
         case .char(" "):
             music.playPause()
             commandSent()
@@ -436,15 +446,30 @@ final class PlayerApp {
             out += "\u{1B}[\(row);1H" + text + Style.reset + "\u{1B}[K"
         }
 
-        guard rows >= 10, width >= 40 else {
+        guard rows >= 11, width >= 40 else {
             out = "\u{1B}[2J"
-            line(1, "Make the window bigger (at least 41×10).")
+            line(1, "Make the window bigger (at least 41×11).")
             terminal.output(out)
             return
         }
 
-        contentHeight = rows - 8
+        contentHeight = rows - 9
         line(1, tabBar(width: width))
+
+        if showingUpdateSteps {
+            line(2, Style.bold + Text.fit(" How to update lunoamp   (u or esc to close)", width))
+            let latest: String? = {
+                if case .available(let v) = updates.status { return v }
+                return nil
+            }()
+            let steps = Installation.updateSteps(latest: latest)
+            for r in 0..<contentHeight {
+                line(3 + r, r < steps.count ? Text.fit("   " + steps[r], width) : "")
+            }
+            drawBottom(rows: rows, width: width, line: line)
+            terminal.output(out)
+            return
+        }
         line(2, Style.dim + Text.fit(" " + header, width))
 
         let key0 = listKey
@@ -477,13 +502,35 @@ final class PlayerApp {
             line(3 + r, " " + marker + Style.reset + highlight + text)
         }
 
-        line(rows - 5, meter.line(channel: 0, width: width))
-        line(rows - 4, meter.line(channel: 1, width: width))
-        line(rows - 3, separator(width: width))
-        line(rows - 2, nowPlayingLine(width: width))
-        line(rows - 1, progressLine(width: width))
-        line(rows, shortcutsLine(width: width))
+        drawBottom(rows: rows, width: width, line: line)
         terminal.output(out)
+    }
+
+    /// Meters, player bar, update status and shortcuts: the bottom seven lines.
+    private func drawBottom(rows: Int, width: Int, line: (Int, String) -> Void) {
+        line(rows - 6, meter.line(channel: 0, width: width))
+        line(rows - 5, meter.line(channel: 1, width: width))
+        line(rows - 4, separator(width: width))
+        line(rows - 3, nowPlayingLine(width: width))
+        line(rows - 2, progressLine(width: width))
+        line(rows - 1, updateLine(width: width))
+        line(rows, shortcutsLine(width: width))
+    }
+
+    private func updateLine(width: Int) -> String {
+        switch updates.status {
+        case .available(let latest):
+            return Style.bold + Style.yellow
+                + Text.fit(" ⬆ Update available: lunoamp \(latest) (you have \(LunoampVersion.current)). Press u for how to update.", width)
+        case .upToDate:
+            return Style.dim + Text.fit(" lunoamp \(LunoampVersion.current) · up to date", width)
+        case .checking:
+            return Style.dim + Text.fit(" lunoamp \(LunoampVersion.current) · checking for updates…", width)
+        case .failed:
+            return Style.dim + Text.fit(" lunoamp \(LunoampVersion.current) · couldn't check for updates", width)
+        case .disabled:
+            return Style.dim + Text.fit(" lunoamp \(LunoampVersion.current)", width)
+        }
     }
 
     private func tabBar(width: Int) -> String {
@@ -626,6 +673,8 @@ final class PlayerApp {
             }
             keys += [("⌘/⌥ ← →", "tabs"), ("⌘/⌥ ↑", "now playing"), ("⌘/⌥ ↓", "player")]
         }
+        if case .available = updates.status { keys.insert(("u", "update"), at: 0) }
+        if showingUpdateSteps { keys = [("u esc", "close update steps")] }
         keys.append(("q", "quit"))
 
         var out = ""
