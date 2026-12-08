@@ -5,8 +5,8 @@ struct Lunoamp: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "lunoamp",
         abstract: "A command line music player for macOS.",
-        version: "0.2.0",
-        subcommands: [Player.self, Library.self],
+        version: LunoampVersion.current,
+        subcommands: [Player.self, Library.self, Update.self],
         defaultSubcommand: Player.self
     )
 }
@@ -23,6 +23,30 @@ struct Player: ParsableCommand {
         }
         let store = try LibraryStore()
         PlayerApp(store: store, music: MusicController()).run()
+    }
+}
+
+struct Update: ParsableCommand {
+    static let configuration = CommandConfiguration(
+        abstract: "Check GitHub for a newer lunoamp and show how to update."
+    )
+
+    func run() throws {
+        let status = UpdateChecker().checkNow()
+        switch status {
+        case .available(let latest):
+            Installation.updateSteps(latest: latest).forEach { print($0) }
+        case .upToDate:
+            print("lunoamp \(LunoampVersion.current) is up to date.")
+        case .notPublished:
+            print("lunoamp \(LunoampVersion.current): no version is published on GitHub's main branch yet.")
+        case .disabled:
+            print("Update checks are off (LUNOAMP_NO_UPDATE_CHECK=1). You have \(LunoampVersion.current).")
+        case .checking, .failed:
+            print("Couldn't reach GitHub to check for updates. You have \(LunoampVersion.current).")
+            print("")
+            Installation.updateSteps(latest: nil).forEach { print($0) }
+        }
     }
 }
 

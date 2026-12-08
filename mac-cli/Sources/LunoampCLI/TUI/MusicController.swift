@@ -85,6 +85,7 @@ final class MusicController {
     func playPause() { run("tell application \"Music\" to playpause") }
     func next() { run("tell application \"Music\" to next track") }
     func previous() { run("tell application \"Music\" to previous track") }
+    func restartSong() { run("tell application \"Music\" to set player position to 0") }
 
     /// Plays a song inside a playlist, so Music carries on through that playlist.
     func play(trackID: String, inPlaylist playlistID: String?) {

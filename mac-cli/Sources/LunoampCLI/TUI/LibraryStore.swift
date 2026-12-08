@@ -8,6 +8,8 @@ final class LibraryStore {
         let title: String
         let artist: String
         let album: String
+        let genre: String
+        let year: Int
         let durationMs: Int
         let isMusic: Bool
     }
@@ -40,6 +42,8 @@ final class LibraryStore {
                 title: item.title,
                 artist: item.artist?.name ?? "Unknown Artist",
                 album: item.album.title ?? "",
+                genre: item.genre,
+                year: item.year,
                 durationMs: item.totalTime,
                 isMusic: item.mediaKind == .kindSong
             )
