@@ -145,8 +145,12 @@ and previous (n / p, or ← → in the player bar) move through that playlist in
 order, and when a song ends lunoamp starts the next one from the same list,
 even if Music's shuffle or Autoplay would pick something else. Previous
 restarts the song if it has been playing for more than 3 seconds, like Music.
-If you start something else in the Music app itself, lunoamp lets Music lead
-again.
+The keyboard's media keys (⏮ ⏭ on Apple keyboards) and Music's own buttons
+go straight to Music, which doesn't know lunoamp's list, so Music may jump to
+a random song. lunoamp notices within about a second and plays the right
+song from your playlist instead, so you may hear a moment of the other song.
+If you start another of your playlists in the Music app itself, lunoamp lets
+Music lead again.
 
 ### Radio (Option + R)
 

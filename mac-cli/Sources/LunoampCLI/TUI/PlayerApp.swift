@@ -112,13 +112,24 @@ final class PlayerApp {
             return
         }
 
-        if endedNaturally {
-            // The song finished and Music moved somewhere else (Autoplay,
-            // shuffle): play the next song of our list instead.
-            step(by: 1)
-        } else if state.trackID != nil {
-            // Something else was started in the Music app: stop steering.
+        guard state.trackID != nil, previous.trackID == expected else {
+            if state.trackID != nil { queue = nil }
+            return
+        }
+
+        // Music jumped to a song outside our list. That happens when a song
+        // ends, and also when the keyboard's media keys (or Music's own
+        // buttons) skip, because Music doesn't know lunoamp's list.
+        // If the user deliberately started another of their playlists in
+        // Music, let Music lead; otherwise put the right song back.
+        let musicSwitchedPlaylist = state.playlistID != nil
+            && state.playlistID != previous.playlistID
+            && state.playlistID != q.musicPlaylistID
+            && store.playlists.contains { $0.id == state.playlistID }
+        if musicSwitchedPlaylist {
             queue = nil
+        } else {
+            step(by: 1)
         }
     }
 
