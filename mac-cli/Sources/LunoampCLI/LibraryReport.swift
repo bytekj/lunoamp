@@ -73,14 +73,19 @@ enum LibraryError: Error, CustomStringConvertible {
 }
 
 extension LibraryReport {
-    static func load(top: Int, includeAllMedia: Bool) throws -> LibraryReport {
-        let library: ITLibrary
+    static func openLibrary() throws -> ITLibrary {
         do {
-            library = try ITLibrary(apiVersion: "1.0")
+            return try ITLibrary(apiVersion: "1.0")
         } catch {
             throw LibraryError.cannotOpen(error)
         }
+    }
 
+    static func load(top: Int, includeAllMedia: Bool) throws -> LibraryReport {
+        make(from: try openLibrary(), top: top, includeAllMedia: includeAllMedia)
+    }
+
+    static func make(from library: ITLibrary, top: Int, includeAllMedia: Bool) -> LibraryReport {
         let items = library.allMediaItems.filter { includeAllMedia || $0.mediaKind == .kindSong }
         var report = LibraryReport(generatedAt: Date(), mediaFolder: library.mediaFolderLocation?.path)
 

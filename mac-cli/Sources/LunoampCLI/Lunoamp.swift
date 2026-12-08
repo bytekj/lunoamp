@@ -5,9 +5,25 @@ struct Lunoamp: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "lunoamp",
         abstract: "A command line music player for macOS.",
-        version: "0.1.0",
-        subcommands: [Library.self]
+        version: "0.2.0",
+        subcommands: [Player.self, Library.self],
+        defaultSubcommand: Player.self
     )
+}
+
+struct Player: ParsableCommand {
+    static let configuration = CommandConfiguration(
+        commandName: "player",
+        abstract: "Open the full screen player (the default when you just run lunoamp)."
+    )
+
+    func run() throws {
+        guard Terminal.isInteractive else {
+            throw ValidationError("The player needs an interactive terminal.")
+        }
+        let store = try LibraryStore()
+        PlayerApp(store: store, music: MusicController()).run()
+    }
 }
 
 struct Library: ParsableCommand {
