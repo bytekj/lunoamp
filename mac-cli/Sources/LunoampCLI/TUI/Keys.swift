@@ -8,6 +8,8 @@ enum Key: Equatable {
     case enter, escape, backspace, tab, backTab
     case ctrlC
     case char(Character)
+    /// Option + a letter, e.g. Option+R for radio.
+    case alt(Character)
 }
 
 enum KeyParser {
@@ -36,6 +38,9 @@ enum KeyParser {
             return (.ctrlC, 1)
         case 0x20...0x7E:
             return (.char(Character(UnicodeScalar(b[i]))), 1)
+        case 0xC2 where i + 1 < b.count && b[i + 1] == 0xAE:
+            // "®": what macOS Terminal types for Option+R by default.
+            return (.alt("r"), 2)
         case 0xC0...0xF7:
             // UTF-8 multi-byte character.
             let length = b[i] >= 0xF0 ? 4 : b[i] >= 0xE0 ? 3 : 2
@@ -62,7 +67,11 @@ enum KeyParser {
         if next == UInt8(ascii: "f") { return (.navRight, 2) }
 
         guard next == UInt8(ascii: "[") || next == UInt8(ascii: "O") else {
-            return (nil, 2) // Alt + some other key: ignore.
+            // ESC + key: Option + key in terminals set to "Option as Meta/Esc+".
+            if (0x21...0x7E).contains(next) {
+                return (.alt(Character(UnicodeScalar(next)).lowercased().first ?? "?"), 2)
+            }
+            return (nil, 2)
         }
 
         // Control sequence: parameter bytes, then one final byte.
@@ -99,12 +108,15 @@ enum KeyParser {
             // kitty keyboard protocol: CSI code ; modifiers u
             let code = fields.first ?? 0
             let ctrl = modifier > 1 && ((modifier - 1) & 4) != 0
+            let alt = modifier > 1 && ((modifier - 1) & 2) != 0
             switch code {
             case 27: return (.escape, length)
             case 13: return (.enter, length)
             case 9: return (modifier > 1 && ((modifier - 1) & 1) != 0 ? .backTab : .tab, length)
             case 127: return (.backspace, length)
             case 99 where ctrl: return (.ctrlC, length)
+            case 33...126 where alt && !ctrl:
+                return (.alt(Character(UnicodeScalar(UInt8(code))).lowercased().first ?? "?"), length)
             case 32...126 where !ctrl: return (.char(Character(UnicodeScalar(UInt8(code)))), length)
             default: return (nil, length)
             }
