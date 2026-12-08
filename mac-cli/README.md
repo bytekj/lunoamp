@@ -30,6 +30,12 @@ and the player bar at the bottom:
 - **3 Songs**: every song, by artist and album.
 - **4 Library**: the library report.
 
+Above the player bar, two LED meters show the left and right channels, green
+to yellow to red with a held peak. **They are simulated**: a command line tool
+can't easily read the Music app's audio, so the LEDs follow the song's
+position with a beat and random movement. They move while playing, settle on
+pause and drop to zero when stopped.
+
 The player bar is colour coded: green ▶ PLAYING, yellow ‖ PAUSED,
 red ■ STOPPED, grey when Music isn't open.
 

@@ -41,6 +41,7 @@ final class PlayerApp {
     private var followPlaying = true
     private var contentHeight = 10
     private var songCache: [String: [Song]] = [:]
+    private var meter = LevelMeter()
 
     init(store: LibraryStore, music: MusicController) {
         self.store = store
@@ -52,8 +53,11 @@ final class PlayerApp {
         defer { terminal.stop() }
         while running {
             if Date().timeIntervalSince(lastPoll) >= 1 { refresh() }
+            meter.update(playing: state.status == .playing, position: state.currentPosition(), trackID: state.trackID)
             render()
-            for key in KeyParser.parse(terminal.readBytes(timeoutMs: 200)) {
+            // About 20 frames a second while the meters move, 5 when idle.
+            let wait = state.status == .playing || meter.isActive ? 50 : 200
+            for key in KeyParser.parse(terminal.readBytes(timeoutMs: wait)) {
                 handle(key)
                 if !running { break }
             }
@@ -276,14 +280,14 @@ final class PlayerApp {
             out += "\u{1B}[\(row);1H" + text + Style.reset + "\u{1B}[K"
         }
 
-        guard rows >= 8, width >= 40 else {
+        guard rows >= 10, width >= 40 else {
             out = "\u{1B}[2J"
-            line(1, "Make the window bigger (at least 41×8).")
+            line(1, "Make the window bigger (at least 41×10).")
             terminal.output(out)
             return
         }
 
-        contentHeight = rows - 6
+        contentHeight = rows - 8
         line(1, tabBar(width: width))
         line(2, Style.dim + Text.fit(" " + header, width))
 
@@ -315,6 +319,8 @@ final class PlayerApp {
             line(3 + r, " " + marker + Style.reset + highlight + text)
         }
 
+        line(rows - 5, meter.line(channel: 0, width: width))
+        line(rows - 4, meter.line(channel: 1, width: width))
         line(rows - 3, separator(width: width))
         line(rows - 2, nowPlayingLine(width: width))
         line(rows - 1, progressLine(width: width))
