@@ -1,41 +1,62 @@
 # lunoamp CLI (macOS)
 
-A command line music player for macOS, written in Swift. This folder is only a
-scaffold for now: the binary prints help and nothing else. Features land one
-step at a time.
+A command line music player for macOS, written in Swift. It reads the library
+of Apple's Music app. Features land one step at a time; the first one is a
+library report.
 
 ## Build and run
 
-Needs macOS 13 or later and Xcode 15 (or the Swift 5.9 command line tools).
+Needs macOS 13 or later and Xcode 16 (or its command line tools).
 
 ```sh
 cd mac-cli
 swift build
-swift run lunoamp --help
+swift run lunoamp library report
 ```
+
+The first run asks for access to **Media & Apple Music**. If it fails or
+never asks, open System Settings > Privacy & Security > Media & Apple Music
+and turn on your terminal app (Terminal, iTerm, VS Code...), then run it
+again. macOS may ask again after each rebuild, because the binary changes.
+
+## Library report
+
+```sh
+lunoamp library report              # text summary
+lunoamp library report --top 25     # longer top lists
+lunoamp library report --json       # machine readable, e.g. > report.json
+lunoamp library report --all-media  # include videos, podcasts, audiobooks
+lunoamp library report --no-playlists
+```
+
+It shows:
+
+- Counts of songs, albums, artists, genres and playlists, total play time and
+  size on disk.
+- Where the songs are: local files, downloaded Apple Music tracks, cloud only,
+  and files the library points at that are missing.
+- Top artists, top genres, most played songs, and file kinds.
+- Every playlist with its song count and length.
+
+## How it works
+
+- [swift-argument-parser](https://github.com/apple/swift-argument-parser) for
+  the commands, options and help text.
+- Apple's `iTunesLibrary` framework (`ITLibrary`) to read the Music app's
+  library. It is read only and works from a plain command line binary, unlike
+  MusicKit, which needs a signed app.
+- `Sources/LunoampCLI/Info.plist` is linked into the binary. macOS needs its
+  `NSAppleMusicUsageDescription` before it will hand over the library.
 
 ## Plan
 
-1. **Local playback.** Play a file or folder with `AVAudioEngine` and
-   `AVAudioPlayerNode`; pause, seek, next and previous from the keyboard.
-2. **9-band EQ.** An `AVAudioUnitEQ` with 9 parametric bands (for example
-   63, 125, 250, 500 Hz, 1, 2, 4, 8, 16 kHz), plus presets and a preamp,
-   shown as a text slider view in the terminal.
-3. **Library.** Scan folders into a small local database (songs, albums,
-   artists, genres), with search.
-4. **Playlists.** Create, edit, reorder and play playlists, saved as JSON or
-   M3U so they are easy to share.
-5. **Apple Music (optional).** Browse and search your Apple Music library and
-   catalog with MusicKit for Swift, and play through `ApplicationMusicPlayer`.
-6. **Themes.** Colour themes for the terminal UI, kept separate from the code.
+1. **Library report.** Done in this step.
+2. **Browse and search.** List and search songs, albums, artists and
+   playlists from the terminal.
+3. **Playlists.** Create, edit and export playlists.
+4. **Playback.** Play songs and playlists. Likely by telling the Music app
+   what to play (AppleScript), which works for Apple Music tracks too.
+5. **Themes.** Colour themes for the terminal output.
 
-## Known limit: EQ and Apple Music
-
-No third party app can apply its own EQ to Apple Music streams. The audio is
-DRM protected and MusicKit plays it through a system player that apps cannot
-tap into, so the 9-band EQ here will only work on local files (MP3, AAC,
-ALAC, FLAC, WAV and similar).
-
-The only way to EQ Apple Music would be a system wide audio driver (a virtual
-output device that processes everything the Mac plays). That is a much larger
-project and is out of scope unless we decide otherwise later.
+There is no EQ in the plan: Apple Music tracks are DRM protected, so no third
+party app can change how they sound.

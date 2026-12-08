@@ -7,7 +7,29 @@ let package = Package(
     products: [
         .executable(name: "lunoamp", targets: ["LunoampCLI"])
     ],
+    dependencies: [
+        .package(url: "https://github.com/apple/swift-argument-parser", from: "1.3.0")
+    ],
     targets: [
-        .executableTarget(name: "LunoampCLI", path: "Sources/LunoampCLI")
+        .executableTarget(
+            name: "LunoampCLI",
+            dependencies: [
+                .product(name: "ArgumentParser", package: "swift-argument-parser")
+            ],
+            path: "Sources/LunoampCLI",
+            exclude: ["Info.plist"],
+            linkerSettings: [
+                .linkedFramework("iTunesLibrary"),
+                // Embed Info.plist in the binary. macOS needs its
+                // NSAppleMusicUsageDescription before it lets us read the
+                // Music library; without it the process is killed.
+                .unsafeFlags([
+                    "-Xlinker", "-sectcreate",
+                    "-Xlinker", "__TEXT",
+                    "-Xlinker", "__info_plist",
+                    "-Xlinker", "Sources/LunoampCLI/Info.plist",
+                ]),
+            ]
+        )
     ]
 )
