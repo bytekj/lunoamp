@@ -4,7 +4,8 @@ A simple, themeable music player with a library, playlists and a 9-band EQ.
 
 | Folder | What it is |
 | --- | --- |
-| [`mac-cli/`](mac-cli/) | Command line player for macOS (Swift): full screen player and library report |
+| [`LunoampKit/`](LunoampKit/) | The shared music library (Swift package): songs, playlists, play queue, radio, and the interfaces each app plugs its music source and player into |
+| [`mac-cli/`](mac-cli/) | Command line player for macOS (Swift): full screen player and library report. Uses LunoampKit |
 
 ## Quick start (Mac player)
 

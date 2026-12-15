@@ -36,7 +36,8 @@ open the ZIP (it unpacks to a folder called `lunoamp-main`), then in Terminal:
 cd ~/Downloads/lunoamp-main/mac-cli
 ```
 
-Only the `mac-cli` folder is needed, so you can move it anywhere you like.
+Keep the `mac-cli` and `LunoampKit` folders side by side: the player builds
+LunoampKit, the shared library, from `../LunoampKit`.
 
 ### 3. Build and run
 
@@ -222,6 +223,9 @@ It shows:
 
 ## How it works
 
+- [LunoampKit](../LunoampKit/), the shared library, for the song and playlist
+  types, the play queue and the radio. `LibraryStore` and `MusicController`
+  are the Mac's versions of its `SongLibrary` and `PlaybackController`.
 - [swift-argument-parser](https://github.com/apple/swift-argument-parser) for
   the commands, options and help text.
 - AppleScript (`NSAppleScript`) to control the Music app: play, pause, skip,
