@@ -135,6 +135,7 @@ and the player bar at the bottom:
   current song marked ▶ and the next one marked », plus "Up next" at the top.
 - **Playlists**: your playlists. Enter opens one, Enter on a song plays it.
 - **Songs**: every song, by artist and album.
+- **Search**: type to find songs, artists, albums and playlists (see below).
 - **Library**: the library report.
 
 The bottom line always shows the shortcuts for the screen you are on.
@@ -152,6 +153,30 @@ a random song. lunoamp notices within about a second and plays the right
 song from your playlist instead, so you may hear a moment of the other song.
 If you start another of your playlists in the Music app itself, lunoamp lets
 Music lead again.
+
+### Search (/)
+
+Press / and type. Results update as you type: matching playlists, artists and
+albums first, then songs, best matches on top. Enter stops typing; Enter on
+a result plays the song, opens the playlist, or narrows the search to that
+artist or album. Backspace starts typing again, Esc stops.
+
+Search ignores case and accents ("beyonce" finds Beyoncé). Every word has to
+match somewhere. You can also limit a word to one field: `artist:queen`,
+`album:"a night at the opera"`, `title:love`, `genre:jazz`, `year:1975`.
+
+### Editing playlists (a, d, e)
+
+- **a** adds the selected song (or the playing one, from the player bar) to a
+  playlist. Pick one of your playlists, or "New playlist" and type a name.
+  A song that is already in the playlist isn't added twice.
+- **d**, inside an open playlist, removes the selected song after you press
+  y. The song stays in your library.
+- **e** saves the open (or selected) playlist as an M3U file in
+  `~/Music/lunoamp/`.
+
+Only your own playlists can be changed, not smart playlists, folders or the
+library. Changes go to the Music app straight away through AppleScript.
 
 ### Radio (Option + R)
 
@@ -180,6 +205,11 @@ red ■ STOPPED, grey when Music isn't open.
 | Cmd/Option + ↓ | Focus the player bar: ← → previous/next song, ↑ or Esc back |
 | ↑ ↓, Page Up/Down, g/G | Move in the list |
 | Enter | Play song / open playlist |
+| 1 to 5 | Jump to a tab |
+| / | Search |
+| a | Add the song to a playlist |
+| d | Remove the song from the open playlist |
+| e | Export the playlist as an M3U file |
 | Esc or Backspace | Back out of a playlist |
 | Space | Play / pause |
 | n / p | Next / previous song in the playlist or radio |
@@ -201,6 +231,46 @@ app, so lunoamp accepts **Option + arrows** as well:
 - **Terminal (built in)**: Cmd + arrows can't be passed through. Use Option +
   ← → (Option + ↑ ↓ need "Use Option as Meta key" in Settings > Profiles >
   Keyboard), or Tab and Shift+Tab.
+
+## Search and playlists from the command line
+
+```sh
+lunoamp search queen                      # songs, artists, albums, playlists
+lunoamp search artist:queen year:1975     # field filters, as in the player
+lunoamp search bohemian --json            # with song IDs, for scripts
+
+lunoamp playlist list                     # your playlists (--ids for IDs)
+lunoamp playlist show "road trip"         # songs, numbered
+lunoamp playlist create "Queen 75" artist:queen year:1975 --all
+lunoamp playlist add "road trip" bohemian rhapsody      # one match: added
+lunoamp playlist add "road trip" queen --pick 1,3,5-7   # pick from the results
+lunoamp playlist add "road trip" --song 1A2B3C4D5E6F7A8B
+lunoamp playlist remove "road trip" 4 7   # by number from `playlist show`
+lunoamp playlist move "road trip" 9 1     # song 9 becomes song 1
+lunoamp playlist rename "road trip" "Road trip 2027"
+lunoamp playlist delete "Road trip 2027"  # asks first; --yes to skip
+lunoamp playlist export "road trip"       # writes "Road trip.m3u8"
+lunoamp playlist export --all             # every playlist, into lunoamp-playlists/
+lunoamp playlist export "road trip" --format json -o -
+```
+
+A playlist can be named by its full name, the start of it, or its ID. If a
+search for songs finds more than one and you didn't say which, lunoamp lists
+them with numbers so you can add `--pick`.
+
+**Export formats.** M3U8 (`#EXTM3U`, UTF-8) is the one other players open:
+VLC, foobar2000 and most others. Only songs that are files on your Mac get a
+path; Apple Music and cloud songs can't be played from a file, so they are
+listed as comments. JSON keeps every song's ID, title, artist, album, genre,
+year, length and path, for scripts or for importing into lunoamp later.
+
+**How edits work.** Music's scripting can add a song to the end of a
+playlist and delete one, but not move one. So every change, a move included,
+is done as "remove these, then add these to the end", keeping as much of the
+start of the playlist as possible. lunoamp reads the playlist back from Music
+afterwards and warns if it doesn't match.
+
+The first edit asks for permission to control Music, like playback does.
 
 ## Library report
 
@@ -229,7 +299,10 @@ It shows:
 - [swift-argument-parser](https://github.com/apple/swift-argument-parser) for
   the commands, options and help text.
 - AppleScript (`NSAppleScript`) to control the Music app: play, pause, skip,
-  play a song in a playlist, and read what's playing once a second.
+  play a song in a playlist, read what's playing once a second, and create,
+  change and delete playlists (`MusicPlaylistEditor.swift`).
+- LunoampKit's `LibrarySearch` for search and its playlist edit plans and
+  exporters for the playlist commands.
 - Raw terminal mode with ANSI escape codes for the full screen view; no
   extra dependency.
 - Apple's `iTunesLibrary` framework (`ITLibrary`) to read the Music app's
@@ -244,8 +317,9 @@ It shows:
 1. **Library report.** Done.
 2. **Full screen player.** Done: tabs, playlists, songs, player bar, playlist
    playback, radio from your library.
-3. **Search.** Type to filter songs, albums, artists and playlists.
-4. **Playlists.** Create, edit and export playlists.
+3. **Search.** Done: `/` in the player and `lunoamp search`.
+4. **Playlists.** Done: create, add, remove, move, rename, delete and export
+   (M3U8 and JSON), in the player and with `lunoamp playlist`.
 5. **Themes.** Colour themes for the terminal output.
 
 There is no EQ in the plan: Apple Music tracks are DRM protected, so no third
