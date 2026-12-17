@@ -1,0 +1,5 @@
+# Xcode's own files inside the app package
+Lunoamp.swiftpm/.swiftpm/
+Lunoamp.swiftpm/.build/
+*.xcuserstate
+xcuserdata/
