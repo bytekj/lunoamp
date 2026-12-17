@@ -1,25 +1,12 @@
 import Foundation
 import iTunesLibrary
+import LunoampKit
 
-/// A snapshot of the Music library, shaped for the player screens.
-final class LibraryStore {
-    struct Song {
-        let id: String
-        let title: String
-        let artist: String
-        let album: String
-        let genre: String
-        let year: Int
-        let durationMs: Int
-        let isMusic: Bool
-    }
-
-    struct Playlist {
-        let id: String
-        let name: String
-        let kind: String
-        let songIDs: [String]
-    }
+/// A snapshot of the Music app's library, read with iTunesLibrary and
+/// shaped for the player screens. This is the Mac's `SongLibrary`.
+final class LibraryStore: SongLibrary {
+    typealias Song = LibrarySong
+    typealias Playlist = LibraryPlaylist
 
     /// Music only, sorted by artist, album and track.
     let songs: [Song]
@@ -76,10 +63,6 @@ final class LibraryStore {
         reportLines = LibraryReport.make(from: library, top: 15, includeAllMedia: false)
             .text(showPlaylists: false)
             .components(separatedBy: "\n")
-    }
-
-    func songs(in playlist: Playlist) -> [Song] {
-        playlist.songIDs.compactMap { songsByID[$0] }
     }
 
     /// The Music app's AppleScript persistent ID format: 16 uppercase hex digits.

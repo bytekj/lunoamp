@@ -1,4 +1,5 @@
 import Foundation
+import LunoampKit
 
 /// The full screen player: tabs along the top, a list in the middle, LED
 /// meters, and the player bar at the bottom. Playback runs in the Music app;
@@ -35,7 +36,7 @@ final class PlayerApp {
     private var focus: Focus = .content
     private var positions: [String: ListPosition] = [:]
     private var openPlaylist: Playlist?
-    private var state = PlayerState()
+    private var state = PlaybackState()
     private var lastPoll = Date.distantPast
     private var running = true
     /// Keep the Now Playing list on the song that is playing, until the user moves.
@@ -95,7 +96,7 @@ final class PlayerApp {
     }
 
     /// Keeps lunoamp's queue in step with Music.
-    private func followQueue(previous: PlayerState) {
+    private func followQueue(previous: PlaybackState) {
         guard var q = queue, let expected = q.currentID else { return }
         if state.trackID == expected { expectUntil = .distantPast; return }
         if Date() < expectUntil { return }

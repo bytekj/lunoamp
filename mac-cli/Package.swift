@@ -8,13 +8,16 @@ let package = Package(
         .executable(name: "lunoamp", targets: ["LunoampCLI"])
     ],
     dependencies: [
-        .package(url: "https://github.com/apple/swift-argument-parser", from: "1.3.0")
+        .package(url: "https://github.com/apple/swift-argument-parser", from: "1.3.0"),
+        // The shared music library, also meant for the iPhone app.
+        .package(path: "../LunoampKit"),
     ],
     targets: [
         .executableTarget(
             name: "LunoampCLI",
             dependencies: [
-                .product(name: "ArgumentParser", package: "swift-argument-parser")
+                .product(name: "ArgumentParser", package: "swift-argument-parser"),
+                .product(name: "LunoampKit", package: "LunoampKit"),
             ],
             path: "Sources/LunoampCLI",
             exclude: ["Info.plist"],

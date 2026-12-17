@@ -1,30 +1,9 @@
 import Foundation
-
-/// What the Music app is doing right now.
-struct PlayerState {
-    enum Status { case notRunning, stopped, playing, paused, other }
-
-    var status: Status = .notRunning
-    var trackID: String?
-    var title = ""
-    var artist = ""
-    var album = ""
-    var duration: Double = 0
-    var position: Double = 0
-    var playlistID: String?
-    var playlistName: String?
-    /// When `position` was read, so the progress bar can move between polls.
-    var readAt = Date()
-
-    func currentPosition(now: Date = Date()) -> Double {
-        guard status == .playing else { return position }
-        return min(duration, position + now.timeIntervalSince(readAt))
-    }
-}
+import LunoampKit
 
 /// Controls the Music app through AppleScript. Playback happens in Music
 /// itself, so Apple Music streams and downloads play like any other song.
-final class MusicController {
+final class MusicController: PlaybackController {
     /// Set when the last command failed, for the status line.
     private(set) var lastError: String?
 
@@ -54,8 +33,8 @@ final class MusicController {
         return script
     }()
 
-    func state() -> PlayerState {
-        var result = PlayerState()
+    func state() -> PlaybackState {
+        var result = PlaybackState()
         guard let script = stateScript,
               let text = execute(script)?.stringValue else { return result }
         let parts = text.components(separatedBy: Self.separator)
