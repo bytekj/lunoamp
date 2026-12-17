@@ -5,9 +5,12 @@ library's songs and playlists, searches them, and plays them through the
 iPhone's Music player, so songs keep playing when you leave the app and
 Control Centre, the Lock Screen and headphones work as usual.
 
-This is the first version: plain native screens. The UI will be themeable
-with HTML and CSS themes; the app and themes talk through
-`LunoampKit/Sources/LunoampKit/ThemeBridge.swift`.
+The whole player can be drawn by an HTML and CSS theme. It starts with the
+**Classic** theme, a compact dark player in a late-90s desktop style; the
+Themes button (top right in Classic, in the navigation bar on the plain
+screens) switches themes or goes back to the plain native screens. The app
+and themes talk through `LunoampKit/Sources/LunoampKit/ThemeBridge.swift`.
+How to preview, change or add a theme: [App/Themes/README.md](Lunoamp.swiftpm/App/Themes/README.md).
 
 | Folder | What it is |
 | --- | --- |
@@ -15,6 +18,8 @@ with HTML and CSS themes; the app and themes talk through
 | `Lunoamp.swiftpm/App/PlayerModel.swift` | Library, queue, playback state and search; what the screens and themes use |
 | `Lunoamp.swiftpm/App/Backend/` | Where music comes from: the iPhone's Music library (Apple's MediaPlayer framework), or demo songs |
 | `Lunoamp.swiftpm/App/Views/` | The native screens: songs, playlists, search, mini player, full player |
+| `Lunoamp.swiftpm/App/Themes/` | The HTML themes, and the bridge script they share |
+| `Lunoamp.swiftpm/App/Theming/` | Shows a theme in a web view, the list of themes, and the Themes button |
 
 ## What you need
 
@@ -82,5 +87,7 @@ press Run in Xcode again to renew it.
   results) as it happens, and `messagesForNewTheme()` gives the first ones.
 - `perform(_ command: ThemeCommand)` does what the theme asks.
 
-`RootView` in `App/LunoampApp.swift` is where a theme's web view goes, with
-`NativePlayerView` as the fallback.
+`RootView` in `App/LunoampApp.swift` shows the chosen theme with
+`ThemeWebView` once the library is ready, and `NativePlayerView` while it
+loads, when access is needed, when the user picks "Plain", or if the theme
+fails to load. The choice is saved under the `lunoamp.theme` key.
