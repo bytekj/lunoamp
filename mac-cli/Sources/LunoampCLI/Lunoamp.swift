@@ -6,7 +6,7 @@ struct Lunoamp: ParsableCommand {
         commandName: "lunoamp",
         abstract: "A command line music player for macOS.",
         version: LunoampVersion.current,
-        subcommands: [Player.self, Library.self, Update.self],
+        subcommands: [Player.self, SearchCommand.self, PlaylistCommand.self, Library.self, Update.self],
         defaultSubcommand: Player.self
     )
 }

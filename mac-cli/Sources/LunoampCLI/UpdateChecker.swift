@@ -3,7 +3,7 @@ import Foundation
 /// The version of this build. Keep it equal to the `mac-cli/VERSION` file:
 /// a running player compares it with that file on GitHub's main branch.
 enum LunoampVersion {
-    static let current = "0.3.0"
+    static let current = "0.4.0"
     static let repository = "bytekj/lunoamp"
     static let versionURL = URL(string: "https://raw.githubusercontent.com/bytekj/lunoamp/main/mac-cli/VERSION")!
     static let zipURL = "https://github.com/bytekj/lunoamp/archive/refs/heads/main.zip"

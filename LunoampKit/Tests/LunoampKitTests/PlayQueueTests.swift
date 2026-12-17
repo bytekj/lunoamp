@@ -27,4 +27,11 @@ final class PlayQueueTests: XCTestCase {
         XCTAssertEqual(radio.title, "Radio from Song")
         XCTAssertEqual(PlayQueue(source: .songs, songIDs: [], index: 0).title, "All songs")
     }
+
+    func testSearchResultsQueue() {
+        let queue = PlayQueue(source: .search(query: "queen"), songIDs: ["A", "B"], index: 0)
+        XCTAssertEqual(queue.title, "Search: queen")
+        XCTAssertNil(queue.musicPlaylistID)
+        XCTAssertEqual(queue.nextID, "B")
+    }
 }

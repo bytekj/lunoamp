@@ -15,10 +15,14 @@ public struct LibrarySong: Hashable, Sendable, Identifiable {
     public let durationMs: Int
     /// False for videos, podcasts, audiobooks and other non-music items.
     public let isMusic: Bool
+    /// Path of the song's file on this device, or nil when it has none
+    /// (streamed or cloud only). Used when exporting playlists to M3U.
+    public let location: String?
 
     public init(
         id: String, title: String, artist: String, album: String,
-        genre: String = "", year: Int = 0, durationMs: Int = 0, isMusic: Bool = true
+        genre: String = "", year: Int = 0, durationMs: Int = 0, isMusic: Bool = true,
+        location: String? = nil
     ) {
         self.id = id
         self.title = title
@@ -28,6 +32,7 @@ public struct LibrarySong: Hashable, Sendable, Identifiable {
         self.year = year
         self.durationMs = durationMs
         self.isMusic = isMusic
+        self.location = location
     }
 }
 
@@ -44,5 +49,19 @@ public struct LibraryPlaylist: Hashable, Sendable, Identifiable {
         self.name = name
         self.kind = kind
         self.songIDs = songIDs
+    }
+
+    /// Only ordinary playlists can be changed. Smart and Genius playlists are
+    /// filled by the player, and folders hold playlists, not songs.
+    public var isEditable: Bool { kind == "playlist" }
+
+    /// The same playlist with other songs, e.g. after an edit.
+    public func with(songIDs: [String]) -> LibraryPlaylist {
+        LibraryPlaylist(id: id, name: name, kind: kind, songIDs: songIDs)
+    }
+
+    /// The same playlist with another name.
+    public func with(name: String) -> LibraryPlaylist {
+        LibraryPlaylist(id: id, name: name, kind: kind, songIDs: songIDs)
     }
 }

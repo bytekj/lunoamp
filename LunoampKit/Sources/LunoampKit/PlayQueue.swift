@@ -1,10 +1,12 @@
-/// What lunoamp is playing through: a playlist, the song list, or a radio.
+/// What lunoamp is playing through: a playlist, the song list, search
+/// results, or a radio.
 /// lunoamp keeps this queue itself and tells the player which song to play
 /// next, so next and previous stay inside the list you started from.
 public struct PlayQueue: Equatable, Sendable {
     public enum Source: Equatable, Sendable {
         case playlist(id: String, name: String)
         case songs
+        case search(query: String)
         case radio(seed: String)
     }
 
@@ -31,6 +33,7 @@ public struct PlayQueue: Equatable, Sendable {
         switch source {
         case .playlist(_, let name): return "Playlist: \(name)"
         case .songs: return "All songs"
+        case .search(let query): return "Search: \(query)"
         case .radio(let seed): return "Radio from \(seed)"
         }
     }
