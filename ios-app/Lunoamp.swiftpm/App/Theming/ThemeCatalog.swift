@@ -37,10 +37,11 @@ struct Theme: Identifiable, Equatable, Decodable {
 
 /// The themes built into the app.
 struct ThemeCatalog {
-    /// The theme the app starts with.
-    static let defaultThemeID = "classic"
     /// Stored as the choice when the plain native screens are wanted.
     static let nativeID = "native"
+    /// What the app starts with: the plain screens, until the user picks a
+    /// theme from the Themes button.
+    static let defaultThemeID = nativeID
 
     /// The `Themes` folder: the root a theme page may read files from.
     let root: URL?

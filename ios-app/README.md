@@ -5,10 +5,10 @@ library's songs and playlists, searches them, and plays them through the
 iPhone's Music player, so songs keep playing when you leave the app and
 Control Centre, the Lock Screen and headphones work as usual.
 
-The whole player can be drawn by an HTML and CSS theme. It starts with the
-**Classic** theme, a compact dark player in a late-90s desktop style; the
-Themes button (top right in Classic, in the navigation bar on the plain
-screens) switches themes or goes back to the plain native screens. The app
+The whole player can be drawn by an HTML and CSS theme. The app opens on
+the plain native screens; the Themes button in the navigation bar switches to
+the **Classic** theme, a compact dark player in a late-90s desktop style, and
+Classic's own Themes button (top right) goes back to the plain screens. The app
 and themes talk through `LunoampKit/Sources/LunoampKit/ThemeBridge.swift`.
 How to preview, change or add a theme: [App/Themes/README.md](Lunoamp.swiftpm/App/Themes/README.md).
 
@@ -90,4 +90,5 @@ press Run in Xcode again to renew it.
 `RootView` in `App/LunoampApp.swift` shows the chosen theme with
 `ThemeWebView` once the library is ready, and `NativePlayerView` while it
 loads, when access is needed, when the user picks "Plain", or if the theme
-fails to load. The choice is saved under the `lunoamp.theme` key.
+fails to load. The choice is saved under the `lunoamp.theme` key; until
+the user picks one it is `native`, the plain screens.
