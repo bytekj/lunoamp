@@ -1,0 +1,11 @@
+{
+  "id": "classic",
+  "name": "Classic",
+  "version": "1.0.0",
+  "author": "lunoamp",
+  "description": "A compact dark player with an LED clock, spectrum and a playlist window, in the style of late-90s desktop players. Original artwork.",
+  "bridgeVersion": 1,
+  "entry": "index.html",
+  "background": "#14161c",
+  "statusBar": "light"
+}
