@@ -47,7 +47,23 @@ struct ThemeCatalog {
     let root: URL?
     let themes: [Theme]
 
-    static let bundled = ThemeCatalog(root: Bundle.module.url(forResource: "Themes", withExtension: nil))
+    static let bundled = ThemeCatalog(root: bundledThemesFolder())
+
+    /// Finds the `Themes` folder in the built app. An Xcode app package
+    /// copies target resources into the app itself (it has no
+    /// `Bundle.module`), but look in any resource bundle inside it too.
+    private static func bundledThemesFolder() -> URL? {
+        if let url = Bundle.main.url(forResource: "Themes", withExtension: nil) {
+            return url
+        }
+        let inner = (try? FileManager.default.contentsOfDirectory(
+            at: Bundle.main.bundleURL, includingPropertiesForKeys: nil)) ?? []
+        for bundleURL in inner where bundleURL.pathExtension == "bundle" {
+            let url = bundleURL.appendingPathComponent("Themes")
+            if FileManager.default.fileExists(atPath: url.path) { return url }
+        }
+        return nil
+    }
 
     init(root: URL?) {
         self.root = root
