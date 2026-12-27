@@ -23,9 +23,11 @@ private struct ThemesButton: ViewModifier {
     @Environment(\.showThemes) private var showThemes
 
     func body(content: Content) -> some View {
+        // The check sits inside the item, where any iOS version allows an
+        // `if`; the root view always sets showThemes, so it's never empty.
         content.toolbar {
-            if let showThemes {
-                ToolbarItem(placement: .navigationBarLeading) {
+            ToolbarItem(placement: .navigationBarLeading) {
+                if let showThemes {
                     Button { showThemes() } label: {
                         Label("Themes", systemImage: "paintpalette")
                     }

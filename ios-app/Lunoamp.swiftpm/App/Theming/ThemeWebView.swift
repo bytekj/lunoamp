@@ -138,11 +138,22 @@ struct ThemeWebView: UIViewRepresentable {
         }
 
         func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-            parent.onFailure(error.localizedDescription)
+            report(error)
         }
 
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!,
                      withError error: Error) {
+            report(error)
+        }
+
+        /// Falls back to the plain screens, unless the load was only
+        /// stopped: by a newer load (switching themes quickly) or by the
+        /// policy above refusing a link out of the Themes folder.
+        private func report(_ error: Error) {
+            let error = error as NSError
+            let cancelled = error.domain == NSURLErrorDomain && error.code == NSURLErrorCancelled
+            let refusedByPolicy = error.domain == "WebKitErrorDomain" && error.code == 102
+            guard !cancelled, !refusedByPolicy else { return }
             parent.onFailure(error.localizedDescription)
         }
 
