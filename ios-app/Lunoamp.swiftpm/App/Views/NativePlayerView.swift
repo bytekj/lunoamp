@@ -27,18 +27,21 @@ struct NativePlayerView: View {
             NavigationStack {
                 SongsScreen(model: model)
                     .miniPlayer(model: model, showingPlayer: $showingPlayer)
+                    .themesButton()
             }
             .tabItem { Label("Songs", systemImage: "music.note") }
 
             NavigationStack {
                 PlaylistsScreen(model: model)
                     .miniPlayer(model: model, showingPlayer: $showingPlayer)
+                    .themesButton()
             }
             .tabItem { Label("Playlists", systemImage: "music.note.list") }
 
             NavigationStack {
                 SearchScreen(model: model)
                     .miniPlayer(model: model, showingPlayer: $showingPlayer)
+                    .themesButton()
             }
             .tabItem { Label("Search", systemImage: "magnifyingglass") }
         }

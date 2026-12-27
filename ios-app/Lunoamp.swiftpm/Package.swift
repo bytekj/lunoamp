@@ -44,7 +44,11 @@ let package = Package(
             dependencies: [
                 .product(name: "LunoampKit", package: "LunoampKit")
             ],
-            path: "App"
+            path: "App",
+            // The HTML themes, kept as a folder so each theme's files stay together.
+            resources: [
+                .copy("Themes")
+            ]
         )
     ]
 )
